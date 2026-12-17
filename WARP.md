@@ -7,9 +7,13 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 This is a Chrome extension that detects and flags clickbait videos on YouTube.
 
 - `manifest.json`: Defines the extension's permissions, background scripts, content scripts, and popup.
-- `background.js`: A service worker that runs in the background. It listens for messages from the content script and calls the Gemini API to analyze video titles.
-- `content.js`: Injected into YouTube pages. It finds video links, sends them to `background.js` for analysis, and adds a "clickbait" ribbon to videos that are flagged.
+- `background.js`: A service worker that runs in the background. It queues video URLs sent by the content script and calls the Gemini API for each one, waiting 1.5 seconds between calls. The prompt contains only the video's URL and asks Gemini to judge the video from its transcript. See [Known limitation](#known-limitation).
+- `content.js`: Injected into YouTube pages. It finds video links, sends their URLs to `background.js` for analysis, and adds a "Suspected Clickbait" ribbon to videos that score 80 or higher. Hovering over the ribbon shows Gemini's reasoning.
 - `popup.html`/`popup.js`: The extension's popup, which allows the user to enter their Gemini API key.
+
+### Known limitation
+
+The extension does not fetch or send a transcript, title or thumbnail. Gemini receives the URL as plain text in the prompt, so nothing in this code guarantees that the score is based on the video's actual content. Treat the ribbon as a suggestion, not a verified result.
 
 ## Common Commands
 
